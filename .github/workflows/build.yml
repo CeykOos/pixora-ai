@@ -27,6 +27,9 @@ jobs:
 
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.pixora --project-name pixora_ai .
+      - name: Fix Java and Kotlin versions
+        run: |
+          sed -i 's/VERSION_11/VERSION_17/g' android/app/build.gradle
 
       - name: Update Gradle Wrapper
         run: |
