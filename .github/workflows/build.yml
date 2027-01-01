@@ -32,6 +32,22 @@ jobs:
       - name: Show Android Manifest
         run: cat android/app/src/main/AndroidManifest.xml
 
+      - name: Show MainActivity
+        run: |
+          find android/app/src/main -name "MainActivity.*" -print
+          find android/app/src/main -name "MainActivity.*" -exec cat {} \;
+
+      - name: Show Android configuration
+        run: |
+          echo "===== APP BUILD GRADLE ====="
+          cat android/app/build.gradle
+
+          echo "===== PROJECT SETTINGS ====="
+          cat android/settings.gradle
+
+          echo "===== ANDROID GRADLE ====="
+          cat android/build.gradle
+
       - name: Fix Java and Kotlin versions
         run: |
           python3 - <<'PY'
@@ -60,7 +76,6 @@ jobs:
 
           p.write_text(s)
           print("Java ve Kotlin hedefleri 17 olarak ayarlandı.")
-          print(s)
           PY
 
       - name: Update Gradle Wrapper
@@ -81,20 +96,19 @@ jobs:
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
 
-          echo "APK dosya bilgisi:"
+          echo "===== APK FILE ====="
           ls -lh "$APK"
           file "$APK"
 
-          echo "APK bütünlük kontrolü:"
+          echo "===== APK INTEGRITY ====="
           unzip -t "$APK"
 
-          echo "Android SDK araçları bulunuyor:"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
 
-          echo "APK imza kontrolü:"
+          echo "===== APK SIGNATURE ====="
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
 
-          echo "APK paket bilgisi:"
+          echo "===== APK PACKAGE ====="
           "$BUILD_TOOLS/aapt" dump badging "$APK"
 
       - name: Upload APK
