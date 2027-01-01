@@ -1,5 +1,50 @@
 
 name: Build PIXORA AI
+name: Build PIXORA AI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android project files
+        run: |
+          rm -rf android
+          flutter create --platforms=android --org com.pixora --project-name pixora_ai .
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PIXORA-AI-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+defaults:
+  
 
 on:
   workflow_dispatch:
