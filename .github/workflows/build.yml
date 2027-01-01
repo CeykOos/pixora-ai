@@ -12,10 +12,10 @@ jobs:
 
     steps:
       - name: Get project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -27,6 +27,7 @@ jobs:
 
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.pixora --project-name pixora_ai .
+
       - name: Fix Java and Kotlin versions
         run: |
           python3 - <<'PY'
@@ -35,12 +36,26 @@ jobs:
           p = Path("android/app/build.gradle")
           s = p.read_text()
 
-          s = s.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
           s = s.replace("VERSION_11", "VERSION_17")
 
-          p.write_text(s)
+          s += """
 
-          print("Java configuration:")
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          """
+
+          p.write_text(s)
+          print("Java ve Kotlin hedefleri 17 olarak ayarlandı.")
           print(s)
           PY
 
