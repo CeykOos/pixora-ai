@@ -10,6 +10,11 @@ android {
     ndkVersion flutter.ndkVersion
 
     defaultConfig {
+            buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+            }
         applicationId "com.pixora.ai"
         minSdk flutter.minSdkVersion
         targetSdk flutter.targetSdkVersion
