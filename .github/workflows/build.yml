@@ -29,7 +29,20 @@ jobs:
         run: flutter create --platforms=android --org com.pixora --project-name pixora_ai .
       - name: Fix Java and Kotlin versions
         run: |
-          sed -i 's/VERSION_11/VERSION_17/g' android/app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+
+          s = s.replace("JavaVersion.VERSION_11", "JavaVersion.VERSION_17")
+          s = s.replace("VERSION_11", "VERSION_17")
+
+          p.write_text(s)
+
+          print("Java configuration:")
+          print(s)
+          PY
 
       - name: Update Gradle Wrapper
         run: |
