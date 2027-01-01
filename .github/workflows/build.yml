@@ -30,7 +30,11 @@ jobs:
 
       - name: Update Gradle Wrapper
         run: |
-          sed -i 's/gradle-.*-bin.zip/gradle-9.3.1-bin.zip/' android/gradle/wrapper/gradle-wrapper.properties
+          sed -i '/distributionUrl=/s#gradle-[^/]*\.zip#gradle-9.3.1-bin.zip#' android/gradle/wrapper/gradle-wrapper.properties
+          cat android/gradle/wrapper/gradle-wrapper.properties
+          cd android
+          chmod +x gradlew
+          ./gradlew --version
 
       - name: Get packages
         run: flutter pub get
