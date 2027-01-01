@@ -1,4 +1,3 @@
-
 name: Build PIXORA AI
 
 on:
@@ -29,6 +28,27 @@ jobs:
       - name: Generate Android project files
         run: flutter create --platforms=android --org com.pixora --project-name pixora_ai .
 
+      - name: Fix MainActivity package
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          files = list(Path("android/app/src/main").rglob("MainActivity.kt"))
+
+          if not files:
+              raise SystemExit("MainActivity.kt bulunamadı!")
+
+          for p in files:
+              s = p.read_text()
+              s = s.replace(
+                  "package com.pixora.pixora_ai",
+                  "package com.pixora.ai"
+              )
+              p.write_text(s)
+              print("Düzeltildi:", p)
+              print(s)
+          PY
+
       - name: Show Android Manifest
         run: cat android/app/src/main/AndroidManifest.xml
 
@@ -41,10 +61,8 @@ jobs:
         run: |
           echo "===== APP BUILD GRADLE ====="
           cat android/app/build.gradle
-
           echo "===== PROJECT SETTINGS ====="
           cat android/settings.gradle
-
           echo "===== ANDROID GRADLE ====="
           cat android/build.gradle
 
@@ -55,7 +73,6 @@ jobs:
 
           p = Path("android/app/build.gradle")
           s = p.read_text()
-
           s = s.replace("VERSION_11", "VERSION_17")
 
           s += """
