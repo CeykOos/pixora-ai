@@ -25,8 +25,9 @@ jobs:
         with:
           channel: stable
 
-      - name: Generate Android project files
-        run: flutter create --platforms=android --org com.pixora --project-name pixora_ai .
+      - name: Update Gradle Wrapper
+        run: |
+          sed -i 's/gradle-.*-bin.zip/gradle-9.3.1-bin.zip/' android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Get packages
         run: flutter pub get
